@@ -812,7 +812,7 @@ function sea2Update(dt){if(S.mode==='foot')bE.firstChild.textContent=nearRz()?'ð
  const chat=()=>{const t=input.value.trim();if(t&&online){pub('chat',{n:NAME,t});input.value=''}};
  send.onclick=chat;input.addEventListener('keydown',e=>{if(e.key==='Enter')chat()});
  function tag(p){const c=p.cv.getContext('2d');c.clearRect(0,0,256,64);c.font='bold 28px system-ui';c.textAlign='center';c.lineWidth=5;c.strokeStyle='#000';c.strokeText(p.name,128,30);c.fillStyle='#fff';c.fillText(p.name,128,30);c.fillStyle='#e74c3c';c.fillRect(64,44,128*p.hp/100,8);p.tex.needsUpdate=true}
- const mine={name:NAME,hp:S.hp,cv:document.createElement('canvas')};mine.cv.width=256;mine.cv.height=64;mine.tex=new T.CanvasTexture(mine.cv);const mineSprite=new T.Sprite(new T.SpriteMaterial({map:mine.tex,depthTest:false}));mineSprite.scale.set(2.6,.65,1);mineSprite.position.y=2.35;const mineRoot=new T.Group();mineRoot.add(mineSprite);scene.add(mineRoot);tag(mine);
+ const mine={name:NAME,hp:S.hp,cv:document.createElement('canvas')};mine.cv.width=256;mine.cv.height=64;mine.tex=new T.CanvasTexture(mine.cv);const mineSprite=new T.Sprite(new T.SpriteMaterial({map:mine.tex,depthTest:false}));mineSprite.scale.set(2.6,.65,1);mineSprite.position.y=2.35;window.mineRoot=new T.Group();mineRoot.add(mineSprite);scene.add(mineRoot);tag(mine);
  function drop(id){const p=others.get(id);if(p){scene.remove(p.c.g);p.tex.dispose();others.delete(id);label()}}
  function state(id,m){
   if(id===ID||![m.x,m.y,m.z,m.f,m.hp].every(Number.isFinite))return;
