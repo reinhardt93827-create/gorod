@@ -616,6 +616,7 @@ function frame(){
   if(v.lights){const on=Math.floor(tt*4)%2;v.lights[0].material.color.setHex(on?0xff2020:0x300808);v.lights[1].material.color.setHex(on?0x080830:0x2060ff)}}
  G.position.copy(S.pos);G.rotation.y=S.face;PL.mixer.update(dt);
  const inCar=S.mode==='car',p=inCar?AV.pos:S.pos,tg=V(p.x,inCar&&AV.air?AV.alt+3:(inCar?(AV.water?0:hAt(AV.pos.x,AV.pos.z)):S.pos.y)+(inCar?1.4:1.5),p.z);
+ const minePos=S.mode!=='foot'&&AV?AV.pos:S.pos;mineRoot.position.set(minePos.x,S.mode!=='foot'&&AV?(AV.air?AV.alt:AV.water?-.6:hAt(minePos.x,minePos.z)):minePos.y,minePos.z);
  if(inCar&&!drag)yaw+=ad(yaw,AV.h+Math.PI)*Math.min(1,dt*2.5);
  if(cam.position.z>120)for(const m of seaMix)m.update(dt);
  let dist=inCar?(AV.air?(AV.air==='jet'?30:18):10):4.2;const cp_=Math.cos(pitch),dir=V(Math.sin(yaw)*cp_,Math.sin(pitch),Math.cos(yaw)*cp_);
@@ -786,12 +787,19 @@ function sea2Update(dt){if(S.mode==='foot')bE.firstChild.textContent=nearRz()?'�
  const ROOM='gorod-k7f29qx4m1',ID=(U?U.id+'-':'g-')+Math.random().toString(36).slice(2,7);
  const NAME=String(U?(U.username?'@'+U.username:U.first_name):'Гость'+Math.floor(Math.random()*999)).slice(0,20);
  const others=new Map(),SAVE='gorod_save';
+ const el=(tag,style,parent=document.body)=>{const e=document.createElement(tag);e.style.cssText=style;parent.appendChild(e);return e};
+ const rotate=el('div','position:fixed;inset:0;z-index:20;display:none;align-items:center;justify-content:center;text-align:center;box-sizing:border-box;padding:calc(24px + env(safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px)) calc(24px + env(safe-area-inset-right,0px) + var(--tg-content-safe-area-inset-right,0px)) calc(24px + env(safe-area-inset-bottom,0px) + var(--tg-content-safe-area-inset-bottom,0px)) calc(24px + env(safe-area-inset-left,0px) + var(--tg-content-safe-area-inset-left,0px));background:#10141b;color:#fff;font:700 24px system-ui');
+ rotate.textContent='Поверни телефон';
+ let wasPortrait=matchMedia('(orientation: portrait)').matches;
+ const orient=()=>{const portrait=matchMedia('(orientation: portrait)').matches;rotate.style.display=document.body.classList.contains('t')&&portrait?'flex':'none';if(wasPortrait&&!portrait){try{if(TG&&typeof TG.lockOrientation==='function')TG.lockOrientation()}catch(e){}}wasPortrait=portrait};
+ addEventListener('orientationchange',orient);addEventListener('resize',orient);orient();
  try{const v=JSON.parse(localStorage.getItem(SAVE));if(v){S.money=+v.money||0;v.owned.forEach((o,i)=>S.owned[i]=o);setMoney()}}catch(e){}
  const css='position:fixed;z-index:12;font:600 14px system-ui;color:#fff;background:rgba(15,20,35,.82);border:1px solid #9fc7ea;border-radius:12px;';
- const el=(tag,style,parent=document.body)=>{const e=document.createElement(tag);e.style.cssText=style;parent.appendChild(e);return e};
- const btn=el('button',css+'left:12px;top:27%;padding:9px 14px');
- const box=el('div',css+'left:8px;right:8px;top:8%;padding:8px;display:none;max-width:420px');
- const log=el('div','height:26vh;overflow-y:auto;word-break:break-word',box),row=el('div','display:flex;gap:6px;margin-top:6px',box);
+ const btn=el('button',css+'left:calc(12px + env(safe-area-inset-left,0px) + var(--tg-content-safe-area-inset-left,0px));top:calc(27% + env(safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));padding:9px 14px');
+ const box=el('div',css+'left:calc(8px + env(safe-area-inset-left,0px) + var(--tg-content-safe-area-inset-left,0px));right:calc(8px + env(safe-area-inset-right,0px) + var(--tg-content-safe-area-inset-right,0px));top:calc(8px + env(safe-area-inset-top,0px) + var(--tg-content-safe-area-inset-top,0px));padding:8px;display:none;box-sizing:border-box;max-width:420px;max-height:calc(100dvh - 16px - env(safe-area-inset-top,0px) - env(safe-area-inset-bottom,0px) - var(--tg-content-safe-area-inset-top,0px) - var(--tg-content-safe-area-inset-bottom,0px));overflow:auto');
+ const head=el('div','display:flex;justify-content:flex-end;margin-bottom:4px',box),close=el('button','padding:2px 8px;border:0;border-radius:8px;background:transparent;color:#fff;font:20px system-ui;cursor:pointer',head);
+ close.textContent='✕';close.setAttribute('aria-label','Закрыть чат');close.onclick=()=>{box.style.display='none'};
+ const log=el('div','height:min(26vh,180px);max-height:calc(100dvh - 130px);overflow-y:auto;word-break:break-word',box),row=el('div','display:flex;gap:6px;margin-top:6px',box);
  const input=el('input','flex:1;min-width:0;font:16px system-ui;border-radius:8px;border:0;padding:8px',row),send=el('button','padding:8px 14px;border-radius:8px;border:0',row);
  send.textContent='➤';input.maxLength=120;input.placeholder='Сообщение…';
  let unread=0,online=false,safe=0,wasDead=false,sc=0,earn=0;
@@ -804,6 +812,7 @@ function sea2Update(dt){if(S.mode==='foot')bE.firstChild.textContent=nearRz()?'�
  const chat=()=>{const t=input.value.trim();if(t&&online){pub('chat',{n:NAME,t});input.value=''}};
  send.onclick=chat;input.addEventListener('keydown',e=>{if(e.key==='Enter')chat()});
  function tag(p){const c=p.cv.getContext('2d');c.clearRect(0,0,256,64);c.font='bold 28px system-ui';c.textAlign='center';c.lineWidth=5;c.strokeStyle='#000';c.strokeText(p.name,128,30);c.fillStyle='#fff';c.fillText(p.name,128,30);c.fillStyle='#e74c3c';c.fillRect(64,44,128*p.hp/100,8);p.tex.needsUpdate=true}
+ const mine={name:NAME,hp:S.hp,cv:document.createElement('canvas')};mine.cv.width=256;mine.cv.height=64;mine.tex=new T.CanvasTexture(mine.cv);const mineSprite=new T.Sprite(new T.SpriteMaterial({map:mine.tex,depthTest:false}));mineSprite.scale.set(2.6,.65,1);mineSprite.position.y=2.35;const mineRoot=new T.Group();mineRoot.add(mineSprite);scene.add(mineRoot);tag(mine);
  function drop(id){const p=others.get(id);if(p){scene.remove(p.c.g);p.tex.dispose();others.delete(id);label()}}
  function state(id,m){
   if(id===ID||![m.x,m.y,m.z,m.f,m.hp].every(Number.isFinite))return;
@@ -843,7 +852,8 @@ function sea2Update(dt){if(S.mode==='foot')bE.firstChild.textContent=nearRz()?'�
   if(!started)return;
   const P=S.mode!=='foot'&&AV?AV.pos:S.pos,a=Object.keys(PL.acts).find(k=>PL.acts[k]===PL.cur);
   if(wasDead&&!S.dead)safe=Date.now()+3000;wasDead=!!S.dead;
-  pub('p/'+ID,{n:NAME,x:+P.x.toFixed(2),y:+(AV&&S.mode!=='foot'?hAt(P.x,P.z):P.y).toFixed(2),z:+P.z.toFixed(2),f:+(AV&&S.mode!=='foot'?AV.h:S.face).toFixed(2),a,hp:S.hp,d:S.dead?1:0,car:S.mode!=='foot'?1:0});
+  pub('p/'+ID,{n:NAME,x:+P.x.toFixed(2),y:+(AV&&S.mode!=='foot'?(AV.air?AV.alt:AV.water?-.6:hAt(P.x,P.z)):P.y).toFixed(2),z:+P.z.toFixed(2),f:+(AV&&S.mode!=='foot'?AV.h:S.face).toFixed(2),a,hp:S.hp,d:S.dead?1:0,car:S.mode!=='foot'?1:0});
+  if(mine.hp!==S.hp){mine.hp=S.hp;tag(mine)}
   for(const [id,p] of others)if(Date.now()-p.seen>6000)drop(id);
   if(++sc%25===0)try{localStorage.setItem(SAVE,JSON.stringify({money:S.money,owned:S.owned}))}catch(e){}
   if(online&&++earn%500===0){S.money+=100;setMoney();say('💰','+$100 за минуту в игре')}

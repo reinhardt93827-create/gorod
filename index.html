@@ -2,7 +2,7 @@
 <body style="background:#111;color:#fff;font:18px system-ui;text-align:center;padding-top:40vh"><div id="m">Загрузка города…</div>
 <script>
 (async()=>{try{
- const V="v1",list=[];let store=null;try{store=await caches.open("gorod-"+V)}catch(e){}
+ const V="v2",list=[];let store=null;try{store=await caches.open("gorod-"+V)}catch(e){}
  for(let i=0;i<5;i++){
   m.textContent="Загрузка "+(i+1)+" из 5…";
   const u="part"+i+".bin?"+V;let r=store&&await store.match(u);
