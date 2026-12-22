@@ -1,0 +1,14 @@
+<!DOCTYPE html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<body style="background:#111;color:#fff;font:18px system-ui;text-align:center;padding-top:40vh"><div id="m">Загрузка города…</div>
+<script>
+(async()=>{try{
+ const V="v1",list=[];let store=null;try{store=await caches.open("gorod-"+V)}catch(e){}
+ for(let i=0;i<5;i++){
+  m.textContent="Загрузка "+(i+1)+" из 5…";
+  const u="part"+i+".bin?"+V;let r=store&&await store.match(u);
+  if(!r){r=await fetch(u);if(!r.ok)throw new Error("нет файла part"+i+".bin");if(store)try{await store.put(u,r.clone())}catch(e){}}
+  list.push(await r.blob());
+ }
+ const html=await new Blob(list).text();document.open();document.write(html);document.close();
+}catch(e){m.textContent="Ошибка: "+e.message}})();
+</script>
